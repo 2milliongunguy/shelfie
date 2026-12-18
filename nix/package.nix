@@ -49,7 +49,7 @@ let
     pname = "shelfie-frontend";
     inherit version src;
 
-    # The bin scripts in node_modules start with `#!/usr/bin/env node`.
+    # patchShebangs (run in buildPhase) points the `#!/usr/bin/env node` shebangs at this node.
     nativeBuildInputs = [
       bun
       nodejs
@@ -61,6 +61,7 @@ let
       export HOME=$TMPDIR
       cp -r ${nodeModules} node_modules
       chmod -R u+w node_modules
+      patchShebangs node_modules
       bun run build
       runHook postBuild
     '';
