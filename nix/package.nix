@@ -39,10 +39,9 @@ let
     '';
 
     # Fixed-output derivation: needs network access to fetch packages.
-    # Replace with the hash reported by the first failed build.
-    outputHashAlgo = "sha256";
+    # Update this hash when bun.lock changes; the build reports the new value.
     outputHashMode = "recursive";
-    outputHash = lib.fakeHash;
+    outputHash = "sha256-zpFfO5h5zu7k752E1brQ+d6H4/pf/tyTURR9kPbhErI=";
   };
 
   frontend = stdenvNoCC.mkDerivation {
