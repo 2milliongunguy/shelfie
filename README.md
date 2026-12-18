@@ -1,6 +1,6 @@
 # Shelfie
 
-[![CI](https://github.com/tiagodevs/shelfie/actions/workflows/ci.yml/badge.svg)](https://github.com/tiagodevs/shelfie/actions/workflows/ci.yml)
+[![CI](https://github.com/tiagoodevs/shelfie/actions/workflows/ci.yml/badge.svg)](https://github.com/tiagodevs/shelfie/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
 ![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
