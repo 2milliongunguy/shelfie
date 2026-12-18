@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build Linux bundles and draft release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential curl wget file \
+            libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install JavaScript dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check that the tag matches the app version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PACKAGE=$(node -p "require('./package.json').version")
+          TAURI=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          CARGO=$(grep -m1 '^version' src-tauri/Cargo.toml | cut -d '"' -f2)
+          echo "tag=$TAG package.json=$PACKAGE tauri.conf.json=$TAURI Cargo.toml=$CARGO"
+          if [ "$TAG" != "$PACKAGE" ] || [ "$TAG" != "$TAURI" ] || [ "$TAG" != "$CARGO" ]; then
+            echo "Version mismatch: tag v$TAG must match package.json, tauri.conf.json and Cargo.toml." >&2
+            exit 1
+          fi
+
+      - name: Lint and test
+        run: |
+          bun run lint
+          cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build bundles and create a draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Shelfie ${{ github.ref_name }}
+          releaseDraft: true
+          args: --bundles appimage,deb
+
+      - name: Use the changelog section as release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          awk -v v="$VERSION" \
+            'index($0, "## [" v "]") == 1 {flag=1; next} /^## \[/ {flag=0} flag' \
+            CHANGELOG.md > release-notes.md
+          test -s release-notes.md
+          gh release edit "$TAG" --notes-file release-notes.md
