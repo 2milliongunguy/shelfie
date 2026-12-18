@@ -2,6 +2,7 @@
   lib,
   stdenvNoCC,
   bun,
+  nodejs,
   rustPlatform,
   pkg-config,
   wrapGAppsHook3,
@@ -48,7 +49,11 @@ let
     pname = "shelfie-frontend";
     inherit version src;
 
-    nativeBuildInputs = [ bun ];
+    # The bin scripts in node_modules start with `#!/usr/bin/env node`.
+    nativeBuildInputs = [
+      bun
+      nodejs
+    ];
     dontConfigure = true;
 
     buildPhase = ''
