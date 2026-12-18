@@ -12,6 +12,7 @@ export type IconName =
   | "folder"
   | "screen"
   | "area"
+  | "expand"
   | "rename"
   | "trash"
   | "upload"
@@ -96,6 +97,7 @@ const PATHS: Record<IconName, ReactNode> = {
       <rect x="5" y="5" width="6" height="6" strokeDasharray="2 1.5" />
     </>
   ),
+  expand: <path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" />,
   close: <path d="M4 4l8 8M12 4l-8 8" />,
   check: <path d="M3 8.5l3 3 7-7" />,
 };

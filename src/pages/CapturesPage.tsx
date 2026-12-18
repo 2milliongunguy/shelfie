@@ -7,6 +7,7 @@ import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { CaptureEmptyState, CaptureNoMatches } from "../features/captures/EmptyState";
 import { CaptureGrid } from "../features/captures/CaptureGrid";
 import { CaptureList } from "../features/captures/CaptureList";
+import { ImageLightbox } from "../features/captures/ImageLightbox";
 import { CapturePreview } from "../features/captures/CapturePreview";
 import { CaptureToolbar, type CaptureView } from "../features/captures/CaptureToolbar";
 import { useCaptureKeyboard } from "../features/captures/useCaptureKeyboard";
@@ -39,6 +40,7 @@ export function CapturesPage() {
   const [sortValue, setSortValue] = useState("date-desc");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -78,6 +80,7 @@ export function CapturesPage() {
 
   const closePreview = useCallback(() => {
     setPreviewOpen(false);
+    setExpanded(false);
     if (selectedId) {
       document
         .querySelector<HTMLElement>(`[data-capture-id="${CSS.escape(selectedId)}"]`)
@@ -146,7 +149,7 @@ export function CapturesPage() {
   );
 
   useCaptureKeyboard({
-    enabled: pendingDelete === null,
+    enabled: pendingDelete === null && !expanded,
     ids: items.map((item) => item.id),
     selectedId,
     columns: getColumns,
@@ -217,9 +220,19 @@ export function CapturesPage() {
             onClose={closePreview}
             onRenamed={handleRenamed}
             onRequestDelete={setPendingDelete}
+            onExpand={() => setExpanded(true)}
           />
         ) : null}
       </div>
+
+      {expanded && showPreview && selected ? (
+        <ImageLightbox
+          src={capturesApi.fileUrl(selected.path)}
+          alt={`Preview of ${selected.id}`}
+          caption={selected.id}
+          onClose={() => setExpanded(false)}
+        />
+      ) : null}
 
       {pendingDelete ? (
         <ConfirmDialog

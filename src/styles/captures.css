@@ -266,3 +266,53 @@
 .search-field .input--search {
   padding-left: 28px;
 }
+
+.captures-preview__header-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.captures-preview__image {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: rgb(8 9 11 / 0.92);
+}
+
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  color: #f4f5f7;
+  font-size: var(--font-size-sm);
+}
+
+.lightbox__bar .icon-btn {
+  color: #f4f5f7;
+}
+
+.lightbox__stage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: var(--space-5);
+}
+
+.lightbox__stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}

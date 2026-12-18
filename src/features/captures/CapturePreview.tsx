@@ -12,6 +12,7 @@ interface CapturePreviewProps {
   onClose: () => void;
   onRenamed: (capture: CaptureSummary) => void;
   onRequestDelete: (id: string) => void;
+  onExpand: () => void;
 }
 
 interface Status {
@@ -24,6 +25,7 @@ export function CapturePreview({
   onClose,
   onRenamed,
   onRequestDelete,
+  onExpand,
 }: CapturePreviewProps) {
   const [renaming, setRenaming] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
@@ -46,12 +48,20 @@ export function CapturePreview({
         <h2 className="truncate" title={capture.id}>
           {capture.id}
         </h2>
-        <IconButton icon="close" label="Close preview" onClick={onClose} />
+        <div className="captures-preview__header-actions">
+          <IconButton icon="expand" label="Expand preview" onClick={onExpand} />
+          <IconButton icon="close" label="Close preview" onClick={onClose} />
+        </div>
       </div>
 
-      <div className="captures-preview__image">
+      <button
+        type="button"
+        className="captures-preview__image"
+        aria-label="Expand preview"
+        onClick={onExpand}
+      >
         <img src={capturesApi.fileUrl(capture.path)} alt={`Preview of ${capture.id}`} />
-      </div>
+      </button>
 
       <p className="captures-preview__status" role="status" data-tone={status?.tone}>
         {status?.text}
