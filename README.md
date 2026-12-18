@@ -75,6 +75,31 @@ To build a release bundle:
 bun run tauri build
 ```
 
+## Nix
+
+The repository includes a flake that builds the app with Nix on `x86_64-linux` and `aarch64-linux`. You need Nix with flakes enabled. Put this in `~/.config/nix/nix.conf` if it isn't already:
+
+```
+experimental-features = nix-command flakes
+```
+
+Run the app without installing it:
+
+```sh
+nix run github:tiagoodevs/shelfie
+```
+
+Build it locally, which puts the output in `./result`:
+
+```sh
+nix build
+./result/bin/shelfie
+```
+
+If you're working from a clone, use `nix run .` or `nix build .` instead. Nix only includes files that git tracks, so new files need to be added with `git add` first.
+
+The flake's build recipe is in [`nix/package.nix`](nix/package.nix). When you change JavaScript dependencies, the fixed `outputHash` for the `bun install` step must be updated. Run `nix build` and copy the hash Nix reports into that file.
+
 ## Scripts
 
 | Command | What it does |
@@ -118,6 +143,8 @@ src-tauri/                Rust backend (Tauri 2)
   src/settings.rs         settings model, validation, persistence
   src/platform.rs         autostart, asset protocol scope, folder picker
   src/commands.rs         Tauri command handlers
+flake.nix                  Nix flake (packages and apps)
+nix/package.nix             Nix build recipe for the app
 .github/workflows/        CI
 ```
 
